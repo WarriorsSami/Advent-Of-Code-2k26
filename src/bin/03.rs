@@ -56,7 +56,10 @@ pub fn part_two(input: &str) -> Option<u64> {
     let mut count = 0;
     for (idx, tree_tl) in sparse_grid.iter().enumerate() {
         for tree_tr in sparse_grid.iter().skip(idx + 1) {
-            let (dr, dc) = ((tree_tr.0 - tree_tl.0) as isize, (tree_tr.1 - tree_tl.1) as isize);
+            let (dr, dc) = (
+                (tree_tr.0 - tree_tl.0) as isize,
+                (tree_tr.1 - tree_tl.1) as isize,
+            );
             if dr < 0 || dc <= 0 {
                 continue;
             }
