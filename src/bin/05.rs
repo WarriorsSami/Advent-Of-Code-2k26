@@ -129,21 +129,16 @@ pub fn part_one(input: &str) -> Option<u64> {
     let mut q = VecDeque::new();
     let mut seen = HashSet::new();
 
-    for op in &ops {
-        q.push_back((0u64, op, 0u8));
-    }
+    q.push_back((0u64, 0u8));
 
-    while let Some((seed, button, press_cnt)) = q.pop_front() {
+    while let Some((seed, press_cnt)) = q.pop_front() {
         seen.insert(seed);
 
-        // prune here
-        if press_cnt >= 3 {
-            continue;
-        }
-
-        let number = button.press(seed);
-        for op in &ops {
-            q.push_back((number, op, press_cnt + 1));
+        for button in &ops {
+            let number = button.press(seed);
+            if press_cnt < 3 {
+                q.push_back((number, press_cnt + 1));
+            }
         }
     }
 
@@ -159,28 +154,22 @@ pub fn part_two(input: &str) -> Option<u64> {
         .collect::<Vec<Button>>();
 
     let mut q = VecDeque::new();
-    let mut numbers = HashSet::new();
     let mut seen = HashSet::new();
 
-    for op in &ops {
-        q.push_back((0u64, op));
-    }
+    q.push_back(0u64);
 
-    while let Some((seed, button)) = q.pop_front() {
-        // prune here
-        if seed >= 10000 || seen.contains(&(seed, button)) {
-            continue;
-        }
+    while let Some(seed) = q.pop_front() {
+        seen.insert(seed);
 
-        numbers.insert(seed);
-        seen.insert((seed, button));
-        let number = button.press(seed);
-        for op in &ops {
-            q.push_back((number, op));
+        for button in &ops {
+            let number = button.press(seed);
+            if number < 10_000 && seen.insert(number) {
+                q.push_back(number);
+            }
         }
     }
 
-    let sum = numbers.iter().sum::<u64>();
+    let sum = seen.iter().sum::<u64>();
 
     Some(sum)
 }
